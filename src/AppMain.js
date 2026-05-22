@@ -3,31 +3,26 @@ import React, { useState, useEffect } from 'react';
 import './AppStyles.css';
 
 const AppMain = () => {
-  // Состояния приложения
   const [tasks, setTasks] = useState([]);
   const [taskName, setTaskName] = useState('');
   const [taskDeadline, setTaskDeadline] = useState('');
   const [filter, setFilter] = useState('all');
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  // Загрузка сохранённых заданий
   useEffect(() => {
     const saved = localStorage.getItem('deadline_tasks');
     if (saved) setTasks(JSON.parse(saved));
   }, []);
 
-  // Сохранение заданий
   useEffect(() => {
     localStorage.setItem('deadline_tasks', JSON.stringify(tasks));
   }, [tasks]);
 
-  // Обновление текущей даты
   useEffect(() => {
     const timer = setInterval(() => setCurrentDate(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
-  // Форматирование даты
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('ru-RU', {
@@ -37,7 +32,6 @@ const AppMain = () => {
     });
   };
 
-  // Проверка просрочки
   const isOverdue = (deadlineDate) => {
     const deadline = new Date(deadlineDate);
     const today = new Date(currentDate);
@@ -46,7 +40,6 @@ const AppMain = () => {
     return deadline < today;
   };
 
-  // Проверка текущей недели
   const isCurrentWeek = (deadlineDate) => {
     const deadline = new Date(deadlineDate);
     const today = new Date(currentDate);
@@ -65,7 +58,6 @@ const AppMain = () => {
     return deadlineOnly >= startOfWeek && deadlineOnly <= endOfWeek;
   };
 
-  // Добавление задания
   const addTask = (e) => {
     e.preventDefault();
     if (!taskName.trim()) {
@@ -88,14 +80,12 @@ const AppMain = () => {
     setTaskDeadline('');
   };
 
-  // Удаление задания
   const deleteTask = (id) => {
     if (window.confirm('Удалить задание?')) {
       setTasks(tasks.filter(t => t.id !== id));
     }
   };
 
-  // Фильтрация заданий
   const getFilteredTasks = () => {
     switch(filter) {
       case 'week':
@@ -107,7 +97,6 @@ const AppMain = () => {
     }
   };
 
-  // Сортировка по дате
   const sortedTasks = [...getFilteredTasks()].sort((a, b) => 
     new Date(a.deadline) - new Date(b.deadline)
   );
